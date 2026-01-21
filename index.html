@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Découvrez une collection de jeux gratuits et amusants. Jouez à des classiques comme le Snake, le Casse-Briques et bien d'autres !">
+    <meta name="keywords" content="jeux gratuits, jeux en ligne, jeux classiques, snake, casse-briques, puzzle, zombie, mémoire">
+    <meta name="author" content="Plateforme de Jeux">
+    <meta name="theme-color" content="#4361ee">
+    <meta property="og:title" content="Plateforme de Jeux - Collection de jeux gratuits">
+    <meta property="og:description" content="Découvrez une collection de jeux gratuits et amusants. Jouez à des classiques comme le Snake, le Casse-Briques et bien d'autres !">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://votre-site.com">
+    <meta name="twitter:card" content="summary_large_image">
+    
+    <title>Plateforme de Jeux | Collection de jeux gratuits</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+    
+    <!-- Styles et polices -->
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Script pour le thème sombre -->
+    <script>
+        // Vérification du thème au chargement
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        }
+        
+        // Basculement du thème
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeButton(newTheme);
+        }
+        
+        // Mise à jour du bouton de thème
+        function updateThemeButton(theme) {
+            const themeBtn = document.getElementById('theme-toggle');
+            if (themeBtn) {
+                themeBtn.innerHTML = theme === 'dark' ? '☀️' : '🌙';
+                themeBtn.setAttribute('aria-label', theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre');
+            }
+        }
+        
+        // Initialisation au chargement
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeButton(savedTheme);
+        });
+    </script>
+<body>
+    <div class="theme-toggle-container">
+        <button id="theme-toggle" class="theme-toggle" onclick="toggleTheme()" aria-label="Changer de thème">🌙</button>
+    </div>
+    
+    <header>
+        <h1>Plateforme de Jeux</h1>
+        <p>Découvrez une collection de jeux gratuits et amusants pour tous les goûts !</p>
+    </header>
+
+    <main class="games-grid">
+        <a href="jeu javascript/index.html" class="game-card" id="memory">
+            <div class="game-icon">🧠</div>
+            <h2>Jeu de Mémoire</h2>
+            <p>Testez votre mémoire avec ce jeu classique de paires</p>
+        </a>
+
+        <a href="simulateur/index.html" class="game-card" id="simulator">
+            <div class="game-icon">🎮</div>
+            <h2>Simulateur</h2>
+            <p>Vivez une expérience de simulation unique</p>
+        </a>
+
+        <a href="zombie/index.html" class="game-card" id="zombie">
+            <div class="game-icon">🧟</div>
+            <h2>Jeu de Zombie</h2>
+            <p>Survivez à l'apocalypse zombie</p>
+        </a>
+
+        <a href="puzzle/index.html" class="game-card" id="puzzle">
+            <div class="game-icon">🧩</div>
+            <h2>Puzzle</h2>
+            <p>Résolvez des puzzles passionnants</p>
+        </a>
+
+        <a href="snake/index.html" class="game-card" id="snake">
+            <div class="game-icon">🐍</div>
+            <h2>Snake</h2>
+            <p>Le jeu du serpent classique</p>
+        </a>
+
+        <a href="casse-briques/index.html" class="game-card" id="brick">
+            <div class="game-icon">🧱</div>
+            <h2>Casse-Briques</h2>
+            <p>Détruisez toutes les briques pour gagner !</p>
+        </a>
+
+        <a href="flappy-bird/index.html" class="game-card" id="flappy">
+            <div class="game-icon">🐦</div>
+            <h2>Flappy Bird</h2>
+            <p>Évitez les tuyaux et battez votre record !</p>
+        </a>
+
+        <a href="shooter/index.html" class="game-card" id="shooter">
+            <div class="game-icon">🚀</div>
+            <h2>Space Shooter</h2>
+            <p>Combattez les envahisseurs de l'espace</p>
+        </a>
+    </main>
+
+        <div class="footer-bottom">
+            <center><p>© 2025 Plateforme de Jeux - Tous droits réservés</p></center>
+          
+           
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

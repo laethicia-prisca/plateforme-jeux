@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Puzzle Glissant</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+        
+        :root {
+            --primary-color: #4CAF50;
+            --primary-dark: #45a049;
+            --secondary-color: #f44336;
+            --text-color: #333;
+            --light-bg: #f9f9f9;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --tile-size: 80px;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--text-color);
+            padding: 20px;
+        }
+
+        .game-container {
+            text-align: center;
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            max-width: 500px;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .game-header h1 {
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+            font-size: 2rem;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 1rem 0;
+            padding: 1rem;
+            background: var(--light-bg);
+            border-radius: 10px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat span {
+            display: block;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .puzzle-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-gap: 5px;
+            margin: 1.5rem auto;
+            max-width: calc(var(--tile-size) * 4 + 15px);
+            background: #ddd;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .tile {
+            width: var(--tile-size);
+            height: var(--tile-size);
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            user-select: none;
+        }
+
+        .tile.empty {
+            background: transparent;
+            box-shadow: none;
+            cursor: default;
+        }
+
+        .tile:not(.empty):hover {
+            background: #f0f0f0;
+            transform: scale(1.02);
+        }
+
+        .controls {
+            margin-top: 1.5rem;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: #f0f0f0;
+            color: #666;
+        }
+
+        .btn-secondary:hover {
+            background-color: #e0e0e0;
+            transform: translateY(-2px);
+        }
+
+        .win-message {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .win-message.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .win-message h2 {
+            margin-bottom: 1.5rem;
+            color: #4CAF50;
+        }
+
+        @media (max-width: 500px) {
+            :root {
+                --tile-size: 70px;
+            }
+            
+            .game-container {
+                padding: 1rem;
+            }
+            
+            .tile {
+                font-size: 1.2rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <h1>Puzzle Glissant</h1>
+            <p>Déplacez les tuiles pour les remettre dans l'ordre</p>
+        </div>
+        
+        <div class="stats">
+            <div class="stat">
+                <span>Coups</span>
+                <span class="stat-value" id="moves">0</span>
+            </div>
+            <div class="stat">
+                <span>Temps</span>
+                <span class="stat-value" id="timer">0s</span>
+            </div>
+        </div>
+        
+        <div class="puzzle-container" id="puzzle">
+            <!-- Les tuiles seront générées par JavaScript -->
+        </div>
+        
+        <div class="controls">
+            <button class="btn btn-primary" id="newGameBtn">Nouvelle partie</button>
+            <a href="../index.html" class="btn btn-secondary">Retour</a>
+        </div>
+    </div>
+    
+    <div class="win-message" id="winMessage">
+        <h2>Félicitations !</h2>
+        <p>Vous avez résolu le puzzle en <span id="finalMoves">0</span> coups</p>
+        <p>Temps : <span id="finalTime">0</span> secondes</p>
+        <button class="btn btn-primary" style="margin-top: 1.5rem;" id="playAgainBtn">Rejouer</button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Éléments du DOM
+            const puzzleContainer = document.getElementById('puzzle');
+            const movesDisplay = document.getElementById('moves');
+            const timerDisplay = document.getElementById('timer');
+            const newGameBtn = document.getElementById('newGameBtn');
+            const winMessage = document.getElementById('winMessage');
+            const finalMoves = document.getElementById('finalMoves');
+            const finalTime = document.getElementById('finalTime');
+            const playAgainBtn = document.getElementById('playAgainBtn');
+            
+            // Variables du jeu
+            let board = [];
+            let emptyIndex = 15; // Index de la case vide (0-15)
+            let moves = 0;
+            let timer = null;
+            let seconds = 0;
+            let isGameActive = false;
+            
+            // Initialisation du jeu
+            function initGame() {
+                // Réinitialiser les compteurs
+                moves = 0;
+                seconds = 0;
+                movesDisplay.textContent = '0';
+                timerDisplay.textContent = '0s';
+                
+                // Arrêter le minuteur précédent s'il existe
+                if (timer) {
+                    clearInterval(timer);
+                    timer = null;
+                }
+                
+                // Créer le plateau de jeu mélangé
+                createBoard();
+                
+                // Cacher le message de victoire
+                winMessage.classList.remove('show');
+                
+                // Activer le jeu
+                isGameActive = true;
+                
+                // Démarrer le minuteur
+                timer = setInterval(updateTimer, 1000);
+            }
+            
+            // Créer le plateau de jeu mélangé
+            function createBoard() {
+                // Créer un tableau ordonné [1, 2, 3, ..., 15, 0]
+                board = Array.from({ length: 15 }, (_, i) => i + 1);
+                board.push(0); // 0 représente la case vide
+                
+                // Mélanger le tableau
+                do {
+                    shuffleArray(board);
+                    emptyIndex = board.indexOf(0);
+                } while (!isSolvable(board));
+                
+                // Afficher le plateau
+                renderBoard();
+            }
+            
+            // Mélanger un tableau (algorithme de Fisher-Yates)
+            function shuffleArray(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+                return array;
+            }
+            
+            // Vérifier si le puzzle est résoluble
+            function isSolvable(arr) {
+                let inversions = 0;
+                const len = arr.length;
+                
+                for (let i = 0; i < len - 1; i++) {
+                    if (arr[i] === 0) continue;
+                    
+                    for (let j = i + 1; j < len; j++) {
+                        if (arr[j] !== 0 && arr[i] > arr[j]) {
+                            inversions++;
+                        }
+                    }
+                }
+                
+                const emptyRow = Math.floor(arr.indexOf(0) / 4) + 1;
+                
+                // Pour une grille 4x4, le puzzle est résoluble si :
+                // - le nombre d'inversions est impair ET la case vide est sur une ligne impaire en partant du bas
+                // - OU le nombre d'inversions est pair ET la case vide est sur une ligne paire en partant du bas
+                return (inversions + emptyRow) % 2 === 0;
+            }
+            
+            // Afficher le plateau de jeu
+            function renderBoard() {
+                puzzleContainer.innerHTML = '';
+                
+                board.forEach((value, index) => {
+                    const tile = document.createElement('div');
+                    tile.className = value === 0 ? 'tile empty' : 'tile';
+                    tile.textContent = value === 0 ? '' : value;
+                    tile.dataset.index = index;
+                    
+                    if (value !== 0) {
+                        tile.addEventListener('click', handleTileClick);
+                    }
+                    
+                    puzzleContainer.appendChild(tile);
+                });
+            }
+            
+            // Gérer le clic sur une tuile
+            function handleTileClick(e) {
+                if (!isGameActive) return;
+                
+                const clickedIndex = parseInt(e.target.dataset.index);
+                
+                // Vérifier si la tuile est adjacente à la case vide
+                if (isAdjacent(clickedIndex, emptyIndex)) {
+                    // Échanger les positions
+                    [board[clickedIndex], board[emptyIndex]] = [board[emptyIndex], board[clickedIndex]];
+                    emptyIndex = clickedIndex;
+                    
+                    // Incrémenter le compteur de coups
+                    moves++;
+                    movesDisplay.textContent = moves;
+                    
+                    // Mettre à jour l'affichage
+                    renderBoard();
+                    
+                    // Vérifier si le puzzle est résolu
+                    if (isPuzzleSolved()) {
+                        endGame();
+                    }
+                }
+            }
+            
+            // Vérifier si deux cases sont adjacentes
+            function isAdjacent(index1, index2) {
+                const row1 = Math.floor(index1 / 4);
+                const col1 = index1 % 4;
+                const row2 = Math.floor(index2 / 4);
+                const col2 = index2 % 4;
+                
+                return (
+                    (Math.abs(row1 - row2) === 1 && col1 === col2) || // Même colonne, rangées adjacentes
+                    (Math.abs(col1 - col2) === 1 && row1 === row2)    // Même rangée, colonnes adjacentes
+                );
+            }
+            
+            // Vérifier si le puzzle est résolu
+            function isPuzzleSolved() {
+                for (let i = 0; i < board.length - 1; i++) {
+                    if (board[i] !== i + 1) {
+                        return false;
+                    }
+                }
+                return board[board.length - 1] === 0;
+            }
+            
+            // Mettre à jour le minuteur
+            function updateTimer() {
+                seconds++;
+                timerDisplay.textContent = `${seconds}s`;
+            }
+            
+            // Fin de la partie
+            function endGame() {
+                isGameActive = false;
+                clearInterval(timer);
+                
+                // Afficher le message de victoire
+                finalMoves.textContent = moves;
+                finalTime.textContent = seconds;
+                winMessage.classList.add('show');
+            }
+            
+            // Événements
+            newGameBtn.addEventListener('click', initGame);
+            playAgainBtn.addEventListener('click', initGame);
+            
+            // Démarrer une nouvelle partie
+            initGame();
+            
+            // Ajouter la gestion des touches fléchées
+            document.addEventListener('keydown', (e) => {
+                if (!isGameActive) return;
+                
+                let newEmptyIndex = -1;
+                const row = Math.floor(emptyIndex / 4);
+                const col = emptyIndex % 4;
+                
+                switch (e.key) {
+                    case 'ArrowUp':
+                        if (row < 3) newEmptyIndex = emptyIndex + 4;
+                        break;
+                    case 'ArrowDown':
+                        if (row > 0) newEmptyIndex = emptyIndex - 4;
+                        break;
+                    case 'ArrowLeft':
+                        if (col < 3) newEmptyIndex = emptyIndex + 1;
+                        break;
+                    case 'ArrowRight':
+                        if (col > 0) newEmptyIndex = emptyIndex - 1;
+                        break;
+                    default:
+                        return; // Sortir si ce n'est pas une touche de direction
+                }
+                
+                if (newEmptyIndex !== -1) {
+                    // Simuler un clic sur la tuile adjacente
+                    const tiles = document.querySelectorAll('.tile:not(.empty)');
+                    const tileToClick = Array.from(tiles).find(tile => 
+                        parseInt(tile.dataset.index) === newEmptyIndex
+                    );
+                    
+                    if (tileToClick) {
+                        tileToClick.click();
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

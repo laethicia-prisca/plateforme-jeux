@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Puzzle</title>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f0f2f5;
+        }
+        .game-container {
+            text-align: center;
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        canvas {
+            border: 2px solid #333;
+            margin: 1rem 0;
+            background-color: #f9f9f9;
+        }
+        .controls {
+            margin: 1rem 0;
+        }
+        button {
+            padding: 0.5rem 1rem;
+            margin: 0 0.5rem;
+            font-size: 1rem;
+            cursor: pointer;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+        .back-button {
+            margin-top: 1rem;
+            padding: 0.5rem 1rem;
+            background-color: #333;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+            display: inline-block;
+        }
+        .back-button:hover {
+            background-color: #555;
+        }
+        .instructions {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #666;
+            max-width: 500px;
+            text-align: left;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>Puzzle</h1>
+        <div class="game-info">
+            <div>Niveau: <span id="level">1</span></div>
+            <div>Score: <span id="score">0</span></div>
+            <div>Vies: <span id="lives">3</span></div>
+        </div>
+        <canvas id="gameCanvas" width="500" height="400"></canvas>
+        <div class="controls">
+            <button id="startBtn">Nouvelle Partie</button>
+            <button id="pauseBtn">Pause</button>
+        </div>
+        <div class="instructions">
+            <strong>Comment jouer:</strong> Utilisez les flèches gauche et droite pour déplacer la raquette.
+            Détruisez toutes les briques pour passer au niveau suivant. Ne laissez pas la balle tomber !
+        </div>
+        <a href="../index.html" class="back-button">← Retour à l'accueil</a>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const livesElement = document.getElementById('lives');
+        const levelElement = document.getElementById('level');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+
+        // Configuration du jeu
+        const PADDLE_WIDTH = 100;
+        const PADDLE_HEIGHT = 15;
+        const BALL_RADIUS = 8;
+        const BRICK_ROW_COUNT = 5;
+        const BRICK_COLUMN_COUNT = 8;
+        const BRICK_WIDTH = 55;
+        const BRICK_HEIGHT = 20;
+        const BRICK_PADDING = 12;
+        const BRICK_OFFSET_TOP = 60;
+        const BRICK_OFFSET_LEFT = 30;
+
+        // Variables du jeu
+        let paddleX = (canvas.width - PADDLE_WIDTH) / 2;
+        let ballX = canvas.width / 2;
+        let ballY = canvas.height - 30;
+        let ballSpeedX = 5;
+        let ballSpeedY = -5;
+        let rightPressed = false;
+        let leftPressed = false;
+        let score = 0;
+        let lives = 3;
+        let level = 1;
+        let gameLoop;
+        let isPaused = false;
+        let gameStarted = false;
+
+        // Couleurs des briques
+        const BRICK_COLORS = [
+            '#FF5252', '#FF4081', '#E040FB', '#7C4DFF',
+            '#536DFE', '#448AFF', '#40C4FF', '#18FFFF',
+            '#64FFDA', '#69F0AE', '#B2FF59', '#EEFF41'
+        ];
+
+        // Création des briques
+        let bricks = [];
+        
+        function initBricks() {
+            bricks = [];
+            for (let c = 0; c < BRICK_COLUMN_COUNT; c++) {
+                bricks[c] = [];
+                for (let r = 0; r < BRICK_ROW_COUNT; r++) {
+                    bricks[c][r] = { x: 0, y: 0, status: 1, color: BRICK_COLORS[r % BRICK_COLORS.length] };
+                }
+            }
+        }
+
+        // Initialisation du jeu
+        function initGame() {
+            // Réinitialiser la position de la raquette et de la balle
+            paddleX = (canvas.width - PADDLE_WIDTH) / 2;
+            ballX = canvas.width / 2;
+            ballY = canvas.height - 30;
+            ballSpeedX = 5 * (Math.random() > 0.5 ? 1 : -1);
+            ballSpeedY = -5;
+            
+            // Réinitialiser les briques
+            initBricks();
+            
+            // Réinitialiser l'état du jeu
+            isPaused = false;
+            gameStarted = true;
+            pauseBtn.textContent = 'Pause';
+            
+            // Démarrer la boucle de jeu si elle n'est pas déjà en cours
+            if (!gameLoop) {
+                gameLoop = setInterval(update, 20);
+            }
+        }
+
+        // Gestion des événements clavier
+        document.addEventListener('keydown', keyDownHandler);
+        document.addEventListener('keyup', keyUpHandler);
+        document.addEventListener('mousemove', mouseMoveHandler);
+
+        startBtn.addEventListener('click', () => {
+            if (!gameStarted) {
+                initGame();
+            } else {
+                // Réinitialiser le jeu
+                score = 0;
+                lives = 3;
+                level = 1;
+                scoreElement.textContent = score;
+                livesElement.textContent = lives;
+                levelElement.textContent = level;
+                initGame();
+            }
+        });
+
+        pauseBtn.addEventListener('click', () => {
+            if (!gameStarted) return;
+            
+            isPaused = !isPaused;
+            pauseBtn.textContent = isPaused ? 'Reprendre' : 'Pause';
+        });
+
+        function keyDownHandler(e) {
+            if (e.key === 'Right' || e.key === 'ArrowRight') {
+                rightPressed = true;
+            } else if (e.key === 'Left' || e.key === 'ArrowLeft') {
+                leftPressed = true;
+            }
+        }
+
+        function keyUpHandler(e) {
+            if (e.key === 'Right' || e.key === 'ArrowRight') {
+                rightPressed = false;
+            } else if (e.key === 'Left' || e.key === 'ArrowLeft') {
+                leftPressed = false;
+            }
+        }
+
+        function mouseMoveHandler(e) {
+            const relativeX = e.clientX - canvas.offsetLeft;
+            if (relativeX > 0 && relativeX < canvas.width) {
+                paddleX = relativeX - PADDLE_WIDTH / 2;
+                
+                // Limiter la raquette dans les bords du canvas
+                if (paddleX < 0) {
+                    paddleX = 0;
+                } else if (paddleX + PADDLE_WIDTH > canvas.width) {
+                    paddleX = canvas.width - PADDLE_WIDTH;
+                }
+            }
+        }
+
+        // Détection des collisions
+        function collisionDetection() {
+            for (let c = 0; c < BRICK_COLUMN_COUNT; c++) {
+                for (let r = 0; r < BRICK_ROW_COUNT; r++) {
+                    const brick = bricks[c][r];
+                    if (brick.status === 1) {
+                        if (
+                            ballX > brick.x &&
+                            ballX < brick.x + BRICK_WIDTH &&
+                            ballY > brick.y &&
+                            ballY < brick.y + BRICK_HEIGHT
+                        ) {
+                            ballSpeedY = -ballSpeedY;
+                            brick.status = 0;
+                            score += 10;
+                            scoreElement.textContent = score;
+                            
+                            // Vérifier s'il reste des briques
+                            if (checkWin()) {
+                                levelUp();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        function checkWin() {
+            for (let c = 0; c < BRICK_COLUMN_COUNT; c++) {
+                for (let r = 0; r < BRICK_ROW_COUNT; r++) {
+                    if (bricks[c][r].status === 1) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        function levelUp() {
+            level++;
+            levelElement.textContent = level;
+            
+            // Augmenter la difficulté
+            ballSpeedX *= 1.1;
+            ballSpeedY = ballSpeedY > 0 ? Math.abs(ballSpeedY) * 1.1 : -Math.abs(ballSpeedY) * 1.1;
+            
+            // Réinitialiser la position de la balle et de la raquette
+            ballX = canvas.width / 2;
+            ballY = canvas.height - 30;
+            paddleX = (canvas.width - PADDLE_WIDTH) / 2;
+            
+            // Recréer les briques pour le niveau suivant
+            initBricks();
+            
+            // Mettre en pause brièvement pour montrer le message
+            isPaused = true;
+            pauseBtn.textContent = 'Reprendre';
+            setTimeout(() => {
+                isPaused = false;
+                pauseBtn.textContent = 'Pause';
+            }, 1000);
+        }
+
+        // Fonction de dessin
+        function draw() {
+            // Effacer le canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Dessiner les briques
+            drawBricks();
+            
+            // Dessiner la raquette
+            ctx.beginPath();
+            ctx.roundRect(paddleX, canvas.height - PADDLE_HEIGHT, PADDLE_WIDTH, PADDLE_HEIGHT, 5);
+            ctx.fillStyle = '#4CAF50';
+            ctx.fill();
+            ctx.closePath();
+            
+            // Dessiner la balle
+            ctx.beginPath();
+            ctx.arc(ballX, ballY, BALL_RADIUS, 0, Math.PI * 2);
+            ctx.fillStyle = '#FF5252';
+            ctx.fill();
+            ctx.closePath();
+        }
+
+        function drawBricks() {
+            for (let c = 0; c < BRICK_COLUMN_COUNT; c++) {
+                for (let r = 0; r < BRICK_ROW_COUNT; r++) {
+                    if (bricks[c][r].status === 1) {
+                        const brickX = c * (BRICK_WIDTH + BRICK_PADDING) + BRICK_OFFSET_LEFT;
+                        const brickY = r * (BRICK_HEIGHT + BRICK_PADDING) + BRICK_OFFSET_TOP;
+                        bricks[c][r].x = brickX;
+                        bricks[c][r].y = brickY;
+                        
+                        ctx.beginPath();
+                        ctx.roundRect(brickX, brickY, BRICK_WIDTH, BRICK_HEIGHT, 3);
+                        ctx.fillStyle = bricks[c][r].color;
+                        ctx.fill();
+                        ctx.strokeStyle = '#fff';
+                        ctx.stroke();
+                        ctx.closePath();
+                    }
+                }
+            }
+        }
+
+        // Mise à jour du jeu
+        function update() {
+            if (isPaused) return;
+            
+            // Effacer le canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Dessiner les éléments du jeu
+            drawBricks();
+            draw();
+            
+            // Détection des collisions avec les bords
+            if (ballX + ballSpeedX > canvas.width - BALL_RADIUS || ballX + ballSpeedX < BALL_RADIUS) {
+                ballSpeedX = -ballSpeedX;
+            }
+            
+            if (ballY + ballSpeedY < BALL_RADIUS) {
+                ballSpeedY = -ballSpeedY;
+            } else if (ballY + ballSpeedY > canvas.height - BALL_RADIUS) {
+                // Vérifier la collision avec la raquette
+                if (ballX > paddleX && ballX < paddleX + PADDLE_WIDTH) {
+                    // Calculer l'angle de rebond en fonction de l'endroit où la balle frappe la raquette
+                    const hitPosition = (ballX - (paddleX + PADDLE_WIDTH / 2)) / (PADDLE_WIDTH / 2);
+                    const angle = hitPosition * (Math.PI / 3); // Angle maximum de 60 degrés
+                    
+                    const speed = Math.sqrt(ballSpeedX * ballSpeedX + ballSpeedY * ballSpeedY);
+                    ballSpeedX = speed * Math.sin(angle);
+                    ballSpeedY = -speed * Math.cos(angle);
+                } else {
+                    // Perdre une vie
+                    lives--;
+                    livesElement.textContent = lives;
+                    
+                    if (lives === 0) {
+                        gameOver();
+                        return;
+                    } else {
+                        // Réinitialiser la position de la balle et de la raquette
+                        ballX = canvas.width / 2;
+                        ballY = canvas.height - 30;
+                        ballSpeedX = 5 * (Math.random() > 0.5 ? 1 : -1);
+                        ballSpeedY = -5;
+                        paddleX = (canvas.width - PADDLE_WIDTH) / 2;
+                        
+                        // Mettre en pause brièvement
+                        isPaused = true;
+                        setTimeout(() => {
+                            isPaused = false;
+                        }, 1000);
+                    }
+                }
+            }
+            
+            // Détection des collisions avec les briques
+            collisionDetection();
+            
+            // Déplacer la raquette
+            if (rightPressed && paddleX < canvas.width - PADDLE_WIDTH) {
+                paddleX += 7;
+            } else if (leftPressed && paddleX > 0) {
+                paddleX -= 7;
+            }
+            
+            // Déplacer la balle
+            ballX += ballSpeedX;
+            ballY += ballSpeedY;
+        }
+
+        function gameOver() {
+            alert(`Partie terminée ! Votre score final: ${score}`);
+            gameStarted = false;
+            clearInterval(gameLoop);
+            gameLoop = null;
+        }
+
+        // Démarrer le jeu
+        initBricks();
+        draw();
+    </script>
+</body>
+</html>

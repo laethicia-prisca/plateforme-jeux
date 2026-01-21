@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jeu de Mémoire</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="game-container">
+        <a href="../index.html" class="back-button" title="Retour à l'accueil">
+            <i class="fas fa-arrow-left"></i> Retour
+        </a>
+        <header>
+            <h1>Jeu de Mémoire</h1>
+            <div class="controls">
+                <div class="difficulty">
+                    <label for="difficulty">Niveau :</label>
+                    <select id="difficulty">
+                        <optgroup label="Niveaux Classiques">
+                            <option value="6-classic">Niveau 1 - Découverte (6 paires)</option>
+                            <option value="10-classic" selected>Niveau 2 - Intermédiaire (10 paires)</option>
+                            <option value="15-classic">Niveau 3 - Expert (15 paires)</option>
+                        </optgroup>
+                        <optgroup label="Niveaux Spéciaux">
+                            <option value="8-timer">Course contre la montre (8 paires, 1 min)</option>
+                            <option value="12-moves">Défi des mouvements (12 paires, 25 coups max)</option>
+                            <option value="10-hidden">Mémoire extrême (10 paires, cartes cachées)</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="sound">
+                    <label class="switch">
+                        <input type="checkbox" id="soundToggle" checked>
+                        <span class="slider round"></span>
+                    </label>
+                    <span class="sound-label">Son</span>
+                </div>
+                <div class="theme-toggle">
+                    <label class="switch">
+                        <input type="checkbox" id="themeToggle">
+                        <span class="slider round"></span>
+                    </label>
+                    <span class="theme-label">Mode sombre</span>
+                </div>
+                <button id="newGame">Nouvelle Partie</button>
+            </div>
+            <div class="stats">
+                <div class="stat">
+                    <span class="stat-label">Temps :</span>
+                    <span id="time">00:00</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Coups :</span>
+                    <span id="moves">0</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Paires :</span>
+                    <span id="pairs">0</span>/<span id="totalPairs">10</span>
+                </div>
+            </div>
+        </header>
+
+        <div id="gameBoard" class="game-board">
+            <!-- Les cartes seront générées dynamiquement -->
+        </div>
+    </div>
+
+    <div class="modal" id="winModal">
+        <div class="modal-content">
+            <h2 id="winMessage">Félicitations !</h2>
+            <p>Vous avez gagné en <span id="finalMoves">0</span> coups !</p>
+            <p>Temps : <span id="finalTime">00:00</span></p>
+            <p>Score : <span id="finalScore">0</span> points</p>
+            <div class="modal-buttons">
+                <button id="playAgain">Nouvelle partie</button>
+                <button id="shareScore" class="share-btn">Partager</button>
+            </div>
+            <div id="leaderboard" class="leaderboard"></div>
+        </div>
+    </div>
+    
+    <!-- Sons du jeu -->
+    <audio id="flipSound" src="sounds/audio/flipcard-91468.mp3" preload="auto"></audio>
+    <audio id="matchSound" src="sounds/audio/match-96840.mp3" preload="auto"></audio>
+    <audio id="mismatchSound" src="sounds/audio/lose-sfx-365579.mp3" preload="auto"></audio>
+    <audio id="winSound" src="sounds/audio/win-sound.mp3" preload="auto"></audio>
+    <audio id="loseSound" src="sounds/audio/lose-sound.mp3" preload="auto"></audio>
+
+    <!-- Service Worker pour le mode hors ligne -->
+    <script>
+        // Enregistrer le Service Worker si pris en charge
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').then(registration => {
+                    console.log('ServiceWorker enregistré avec succès');
+                }).catch(err => {
+                    console.log('Échec de l\'enregistrement du ServiceWorker:', err);
+                });
+            });
+        }
+        
+        // Détecter si l'application est installée
+        window.addEventListener('beforeinstallprompt', (e) => {
+            // Empêcher le mini-infobar d'apparaître sur mobile
+            e.preventDefault();
+            // Stocker l'événement pour qu'il puisse être déclenché plus tard
+            window.deferredPrompt = e;
+            // Mettre à jour l'UI pour informer l'utilisateur qu'il peut installer l'application
+            console.log('L\'application peut être installée');
+        });
+    </script>
+    
+    <script src="game.js"></script>
+</body>
+</html>

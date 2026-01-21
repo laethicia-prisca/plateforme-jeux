@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini Sims - Simulateur de Vie</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎮</text></svg>">
+    <meta name="theme-color" content="#4361ee">
+<body>
+    <div class="game-container">
+        <a href="../index.html" class="back-button" title="Retour à l'accueil">
+            <i class="fas fa-arrow-left"></i> Retour
+        </a>
+        <h1><i class="fas fa-gamepad"></i> Mini Sims</h1>
+        
+        <div class="character">
+            <div id="character-face" title="Cliquez pour interagir">😊</div>
+            <div class="character-mood" id="character-mood">Heureux</div>
+            
+            <div class="stats">
+                <div class="stat">
+                    <span><i class="fas fa-hamburger"></i> Faim: </span>
+                    <div class="bar">
+                        <div id="hunger-bar" class="bar-fill"></div>
+                    </div>
+                    <span id="hunger-value">100%</span>
+                    <span class="stat-change" id="hunger-change"></span>
+                </div>
+                
+                <div class="stat">
+                    <span><i class="fas fa-bolt"></i> Énergie: </span>
+                    <div class="bar">
+                        <div id="energy-bar" class="bar-fill"></div>
+                    </div>
+                    <span id="energy-value">100%</span>
+                    <span class="stat-change" id="energy-change"></span>
+                </div>
+                
+                <div class="stat">
+                    <span><i class="fas fa-smile"></i> Bonheur: </span>
+                    <div class="bar">
+                        <div id="happiness-bar" class="bar-fill"></div>
+                    </div>
+                    <span id="happiness-value">100%</span>
+                    <span class="stat-change" id="happiness-change"></span>
+                </div>
+                
+                <div class="stat">
+                    <span><i class="fas fa-shower"></i> Propreté: </span>
+                    <div class="bar">
+                        <div id="hygiene-bar" class="bar-fill"></div>
+                    </div>
+                    <span id="hygiene-value">100%</span>
+                    <span class="stat-change" id="hygiene-change"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button onclick="game.action('eat')" title="Manger (+Faim, -Propreté)">
+                <i class="fas fa-utensils"></i> Manger
+            </button>
+            <button onclick="game.action('sleep')" title="Dormir (+Énergie, -Faim lentement)">
+                <i class="fas fa-moon"></i> Dormir
+            </button>
+            <button onclick="game.action('play')" title="Jouer (+Bonheur, -Énergie, -Faim)">
+                <i class="fas fa-gamepad"></i> Jouer
+            </button>
+            <button onclick="game.action('clean')" title="Se laver (+Propreté, -Énergie)">
+                <i class="fas fa-shower"></i> Se laver
+            </button>
+            <button onclick="game.action('work')" title="Travailler (Coûte de l'énergie, peut rapporter des bonus)">
+                <i class="fas fa-briefcase"></i> Travailler
+            </button>
+        </div>
+
+        <div class="log-container">
+            <div class="log-header">
+                <h3><i class="fas fa-scroll"></i> Journal</h3>
+                <button onclick="game.clearLog()" title="Effacer le journal">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+            </div>
+            <div class="log" id="game-log">
+                <p>Bienvenue dans Mini Sims! Prenez soin de votre personnage.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="notification" class="notification">
+        <i class="fas fa-info-circle"></i>
+        <span id="notification-message">Message de notification</span>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>

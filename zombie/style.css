@@ -1,0 +1,278 @@
+/* Style spécifique pour le jeu de zombie */
+.game-page {
+    background: linear-gradient(135deg, #2c3e50 0%, #1a1a2e 100%);
+    min-height: 100vh;
+    color: #fff;
+    overflow: hidden;
+    position: relative;
+}
+
+.game-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 1rem;
+    position: relative;
+    z-index: 1;
+}
+
+.game-stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 1rem 2rem;
+    border-radius: 10px;
+    margin: 1rem 0;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.stat {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #fff;
+    display: flex;
+    align-items: center;
+}
+
+.stat i {
+    margin-right: 0.5rem;
+    color: #ff6b6b;
+}
+
+.health-bar {
+    width: 200px;
+    height: 20px;
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.health-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #ff4d4d, #ff7675);
+    transition: width 0.3s ease;
+}
+
+.game-area {
+    position: relative;
+    width: 100%;
+    height: 500px;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+}
+
+.player {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23ffffff"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>') no-repeat center;
+    background-size: 40px;
+    background-color: #3498db;
+    border-radius: 50%;
+    left: 50%;
+    bottom: 50px;
+    transform: translateX(-50%);
+    z-index: 10;
+    transition: transform 0.1s ease;
+    box-shadow: 0 0 15px rgba(52, 152, 219, 0.5);
+}
+
+.zombie {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23ffffff"><path d="M12 6a2 2 0 0 0-2 2c0 1.11.89 2 2 2s2-.9 2-2c0-1.11-.89-2-2-2m0 9c-2.2 0-6 1.1-6 3v1h12v-1c0-1.9-3.8-3-6-3m6.62-2.5c.35-.07.57-.37.56-.74l-.03-1.26c0-.2-.08-.39-.22-.53l-1.4-1.39 1.4-1.38c.14-.14.22-.33.22-.53l.03-1.26c.01-.37-.21-.67-.56-.74l-1.39-.3c-.18-.04-.36.02-.5.14l-1.12.9c-.17.13-.39.18-.6.12l-1.5-.5c-.2-.07-.42-.07-.62 0l-1.5.5c-.21.07-.43.01-.6-.12l-1.12-.9c-.14-.12-.32-.18-.5-.14l-1.39.3c-.35.07-.57.37-.56.74l.03 1.26c0 .2.08.39.22.53l1.4 1.39-1.4 1.38c-.14.14-.22.33-.22.53l-.03 1.26c-.01.37.21.67.56.74l1.39.3c.18.04.36-.02.5-.14l1.12-.9c.17-.13.39-.18.6-.12l1.5.5c.1.03.2.05.31.05s.21-.02.31-.05l1.5-.5c.21-.07.43-.01.6.12l1.12.9c.14.12.32.18.5.14l1.39-.3z"/></svg>') no-repeat center;
+    background-size: 30px;
+    background-color: #27ae60;
+    border-radius: 50%;
+    z-index: 5;
+    transition: all 0.3s ease;
+}
+
+.bullet {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background-color: #f1c40f;
+    border-radius: 50%;
+    z-index: 8;
+    box-shadow: 0 0 10px #f1c40f;
+}
+
+.blood {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23ff0000"><path d="M12 22c5.52 0 10-4.48 10-10S17.52 2 12 2 2 6.48 2 12s4.48 10 10 10zm-1-16v6h2V6h-2zm0 8v2h2v-2h-2z"/></svg>') no-repeat center;
+    background-size: contain;
+    z-index: 3;
+    opacity: 0.8;
+    animation: fadeOut 1s forwards;
+}
+
+@keyframes fadeOut {
+    to {
+        opacity: 0;
+        transform: scale(1.5);
+    }
+}
+
+.game-over, .game-start {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    color: white;
+    text-align: center;
+    padding: 2rem;
+}
+
+.game-over h2, .game-start h2 {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    color: #ff6b6b;
+    text-shadow: 0 0 10px rgba(255, 107, 107, 0.5);
+}
+
+.game-over p, .game-start p {
+    font-size: 1.5rem;
+    margin-bottom: 2rem;
+    max-width: 600px;
+    line-height: 1.6;
+}
+
+.btn {
+    background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+    color: white;
+    border: none;
+    padding: 1rem 2rem;
+    border-radius: 50px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+    margin: 0.5rem;
+}
+
+.btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+}
+
+.btn:active {
+    transform: translateY(1px);
+}
+
+.btn-start {
+    background: linear-gradient(45deg, #4CAF50, #66BB6A);
+    box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+}
+
+.btn-start:hover {
+    box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+}
+
+.controls {
+    margin-top: 1.5rem;
+    background: rgba(0, 0, 0, 0.5);
+    padding: 1rem;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.controls h3 {
+    margin-top: 0;
+    color: #3498db;
+}
+
+.controls-list {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.control-item {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 0.5rem 1rem;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.control-key {
+    background: rgba(0, 0, 0, 0.3);
+    padding: 0.2rem 0.5rem;
+    border-radius: 3px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-family: monospace;
+}
+
+/* Effets de particules */
+.particle {
+    position: absolute;
+    background-color: rgba(255, 255, 255, 0.8);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .game-stats {
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 0.8rem;
+    }
+    
+    .game-area {
+        height: 400px;
+    }
+    
+    .player {
+        width: 50px;
+        height: 50px;
+        background-size: 30px;
+    }
+    
+    .zombie {
+        width: 40px;
+        height: 40px;
+        background-size: 25px;
+    }
+    
+    .health-bar {
+        width: 150px;
+    }
+    
+    .game-over h2, .game-start h2 {
+        font-size: 2rem;
+    }
+    
+    .game-over p, .game-start p {
+        font-size: 1.2rem;
+    }
+    
+    .btn {
+        padding: 0.8rem 1.5rem;
+        font-size: 1rem;
+    }
+}
